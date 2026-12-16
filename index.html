@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>قصيدتنا</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Reem+Kufi:wght@500&display=swap">
+<style>
+:root{
+  --bg:#f6efe0; --bg2:#efe4cc; --ink:#2a2118; --muted:#7a6a55; --gold:#a9792b;
+  --card:#fffaf0; --line:#d9c7a0; --a:#8a3b2e; --b:#1f5f5b;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#14110d; --bg2:#1d1812; --ink:#f1e6cf; --muted:#a69473; --gold:#d8a94a;
+    --card:#201a13; --line:#3a2f20; --a:#e08a74; --b:#6fc2b9; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14110d; --bg2:#1d1812; --ink:#f1e6cf; --muted:#a69473; --gold:#d8a94a;
+  --card:#201a13; --line:#3a2f20; --a:#e08a74; --b:#6fc2b9; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at top,var(--bg2),var(--bg) 60%);color:var(--ink);
+  font-family:'Amiri','Traditional Arabic',serif;min-height:100vh;line-height:1.9}
+.wrap{max-width:640px;margin:0 auto;padding:28px 18px 80px}
+header{text-align:center;margin-bottom:26px}
+h1{font-family:'Reem Kufi','Amiri',serif;font-weight:500;font-size:2.4rem;margin:0;color:var(--gold);letter-spacing:1px}
+.orn{color:var(--gold);letter-spacing:8px;font-size:1rem;opacity:.8}
+.sub{color:var(--muted);font-size:1.05rem;margin-top:2px}
+.me{display:flex;gap:8px;align-items:center;justify-content:center;margin:14px 0 0;color:var(--muted);font-size:1rem}
+.me button{background:none;border:none;color:var(--gold);font:inherit;cursor:pointer;text-decoration:underline}
+#poem{display:flex;flex-direction:column;gap:14px;margin:22px 0}
+.bayt{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px 10px;
+  position:relative;box-shadow:0 2px 10px rgba(0,0,0,.06);animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.lines{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;font-size:1.3rem}
+.lines .s1{text-align:right}.lines .s2{text-align:left}
+.dot{color:var(--gold);font-size:1.1rem}
+.by{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:.95rem;color:var(--muted)}
+.tag{padding:0 10px;border-radius:99px;border:1px solid currentColor;font-size:.9rem}
+.mine .tag{color:var(--a)} .other .tag{color:var(--b)}
+.mine{border-right:4px solid var(--a)} .other{border-right:4px solid var(--b)}
+.del{background:none;border:none;color:var(--muted);cursor:pointer;font:inherit;font-size:.9rem}
+.empty{text-align:center;color:var(--muted);padding:30px 0;font-size:1.2rem}
+.compose{background:var(--card);border:1px solid var(--gold);border-radius:16px;padding:16px;position:sticky;bottom:12px;
+  box-shadow:0 8px 30px rgba(0,0,0,.15)}
+.compose label{display:block;color:var(--muted);font-size:.95rem;margin-top:6px}
+input,textarea{width:100%;font:inherit;font-size:1.2rem;color:var(--ink);background:transparent;border:none;
+  border-bottom:1px solid var(--line);padding:6px 2px;outline:none;border-radius:0}
+input:focus{border-bottom-color:var(--gold)}
+.send{margin-top:14px;width:100%;padding:10px;border:none;border-radius:10px;background:var(--gold);color:#fff;
+  font:inherit;font-size:1.25rem;cursor:pointer}
+.send:disabled{opacity:.5}
+.note{text-align:center;color:var(--muted);font-size:.95rem;margin-top:8px;min-height:1.4em}
+#welcome{position:fixed;inset:0;background:var(--bg);display:none;align-items:center;justify-content:center;z-index:5;padding:24px}
+#welcome .box{max-width:360px;width:100%;text-align:center}
+#welcome input{text-align:center;margin:18px 0 6px}
+</style>
+</head>
+<body>
+<div id="welcome"><div class="box">
+  <div class="orn">❖ ❖ ❖</div>
+  <h1>قصيدتنا</h1>
+  <p class="sub">اسمك يظهر عند صاحبك مع أبياتك</p>
+  <input id="nameIn" maxlength="20" placeholder="اسمك" autocomplete="off">
+  <input id="roomIn" maxlength="40" placeholder="كلمة السر (نفسها عند صاحبك)" autocomplete="off">
+  <div class="note" id="wnote"></div>
+  <button class="send" id="nameGo">ندخل</button>
+</div></div>
+
+<div class="wrap">
+  <header>
+    <div class="orn">❖ ❖ ❖</div>
+    <h1>قصيدتنا</h1>
+    <div class="sub">كل واحد يكتب بيت، والقصيدة تكبر بيننا</div>
+    <div class="me"><span id="meName"></span><button id="chg">تغيير الاسم</button></div>
+  </header>
+
+  <div id="poem"><div class="empty">القصيدة تنتظر أول بيت…</div></div>
+
+  <div class="compose">
+    <label>الشطر الأول</label>
+    <input id="s1" maxlength="120" placeholder="اكتب الصدر هنا" autocomplete="off">
+    <label>الشطر الثاني</label>
+    <input id="s2" maxlength="120" placeholder="واكتب العجز هنا" autocomplete="off">
+    <button class="send" id="send">أضف البيت</button>
+    <div class="note" id="note"></div>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBhjvwVAanfBmUPI4DjIJK7WYgKCzADP6Y",
+  authDomain: "qaseedah-17695.firebaseapp.com",
+  projectId: "qaseedah-17695",
+  storageBucket: "qaseedah-17695.firebasestorage.app",
+  messagingSenderId: "992772046578",
+  appId: "1:992772046578:web:b01f5ff5f98c9e1d72da6b"
+};
+
+const $ = id => document.getElementById(id);
+const lsGet = k => { try { return localStorage.getItem(k) || "" } catch(e) { return "" } };
+const lsSet = (k,v) => { try { localStorage.setItem(k,v) } catch(e) {} };
+const note = t => { $("note").textContent = t };
+let name = lsGet("poem-name"), room = lsGet("poem-room"), docs = [], db = null, unsub = null;
+
+try { db = getFirestore(initializeApp(firebaseConfig)); } catch(e) { db = null; }
+
+function askLogin(){ $("welcome").style.display="flex"; $("nameIn").value=name; $("roomIn").value=room; $("nameIn").focus(); }
+function login(){
+  const n = $("nameIn").value.trim().slice(0,20);
+  const r = $("roomIn").value.trim().toLowerCase().replace(/[\/\s]/g,"");
+  if (!n) { $("wnote").textContent = "اكتب اسمك"; return; }
+  if (r.length < 4) { $("wnote").textContent = "كلمة السر لازم ٤ أحرف أو أكثر"; return; }
+  name = n; room = r; lsSet("poem-name", name); lsSet("poem-room", room);
+  $("meName").textContent = "أنت: " + name;
+  $("welcome").style.display = "none";
+  listen();
+}
+$("nameGo").onclick = login;
+$("roomIn").onkeydown = e => { if (e.key === "Enter") login(); };
+$("nameIn").onkeydown = e => { if (e.key === "Enter") $("roomIn").focus(); };
+$("chg").onclick = askLogin;
+
+function render(){
+  const box = $("poem"); box.textContent = "";
+  if (!docs.length) { const e = document.createElement("div"); e.className="empty"; e.textContent="القصيدة تنتظر أول بيت…"; box.appendChild(e); return; }
+  docs.forEach(d => {
+    const v = d.data, mine = v.author === name;
+    const el = document.createElement("div"); el.className = "bayt " + (mine ? "mine" : "other");
+    const lines = document.createElement("div"); lines.className = "lines";
+    const a = document.createElement("div"); a.className = "s1"; a.textContent = v.s1;
+    const m = document.createElement("div"); m.className = "dot"; m.textContent = "❖";
+    const b = document.createElement("div"); b.className = "s2"; b.textContent = v.s2;
+    lines.append(a, m, b);
+    const by = document.createElement("div"); by.className = "by";
+    const tag = document.createElement("span"); tag.className = "tag"; tag.textContent = v.author;
+    by.appendChild(tag);
+    if (mine) {
+      const del = document.createElement("button"); del.className = "del"; del.textContent = "حذف";
+      del.onclick = () => {
+        if (del.dataset.sure) { deleteDoc(doc(db, "rooms", room, "verses", d.id)).catch(() => note("ما قدرت أحذف")); }
+        else { del.dataset.sure = "1"; del.textContent = "تأكيد الحذف؟"; setTimeout(() => { del.dataset.sure = ""; del.textContent = "حذف"; }, 3000); }
+      };
+      by.appendChild(del);
+    }
+    el.append(lines, by); box.appendChild(el);
+  });
+}
+
+function listen(){
+  if (!db) { note("تعذر الاتصال بقاعدة البيانات"); return; }
+  if (unsub) unsub();
+  docs = []; render();
+  const q = query(collection(db, "rooms", room, "verses"), orderBy("at", "asc"));
+  unsub = onSnapshot(q, snap => {
+    docs = snap.docs.map(s => ({ id: s.id, data: s.data() }));
+    render();
+  }, () => note("تعذر تحميل الأبيات، تأكد من قواعد Firestore"));
+}
+
+$("send").onclick = async () => {
+  const s1 = $("s1").value.trim(), s2 = $("s2").value.trim();
+  if (!name || !room) { askLogin(); return; }
+  if (!s1 || !s2) { note("اكتب الشطرين"); return; }
+  if (!db) { note("تعذر الاتصال بقاعدة البيانات"); return; }
+  $("send").disabled = true;
+  try {
+    await addDoc(collection(db, "rooms", room, "verses"), { s1, s2, author: name, at: Date.now() });
+    $("s1").value = ""; $("s2").value = ""; note("انضاف البيت ✓"); setTimeout(() => note(""), 2500);
+  } catch(e) { note("ما انحفظ، تأكد من قواعد Firestore"); }
+  $("send").disabled = false;
+};
+
+if (name && room) { $("meName").textContent = "أنت: " + name; listen(); } else { askLogin(); }
+</script>
+</body>
+</html>
